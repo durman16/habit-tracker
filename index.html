@@ -190,6 +190,7 @@ const PRESETS=[
  {n:{tr:'Risale (sayfa)',en:'Risale-i Nur (pages)'},period:'day',kind:'count',goal:5},
  {n:{tr:'Cevşen',en:'Jawshan'},period:'day',kind:'check',goal:1},
  {n:{tr:'Tevhidname',en:'Tawhidname'},period:'day',kind:'check',goal:1},
+ {n:{tr:"El-Kulûbu'd Dâria",en:"El-Kulubu'd Daria"},period:'week',kind:'check',goal:1},
  {n:{tr:'İstiğfar',en:'Istighfar'},period:'day',kind:'count',goal:33},
  {n:{tr:'Salavat',en:'Salawat'},period:'day',kind:'count',goal:33},
  {n:{tr:'Hacet namazı',en:'Prayer of need'},period:'week',kind:'check',goal:2},
@@ -198,12 +199,13 @@ const PRESETS=[
  {n:{tr:'Yürüyüş',en:'Walk'},period:'week',kind:'check',goal:3}
 ];
 const SUGG=[
- {u:'https://herkul.org/ortak-kuran',k:["kur'an",'kuran','quran'],tr:"Ortak Kur'an",en:'Shared Quran'},
- {u:'https://herkul.org/ortak-cevsen',k:['cevşen','cevsen','jawshan'],tr:'Ortak Cevşen',en:'Shared Jawshan'},
- {u:'https://herkul.org/ortak-tevhidname',k:['tevhid','tawhid'],tr:'Ortak Tevhidname',en:'Shared Tawhidname'},
+ {u:'https://herkul.app/ortak-kuran',k:["kur'an",'kuran','quran'],tr:"Ortak Kur'an",en:'Shared Quran'},
+ {u:'https://herkul.app/ortak-cevsen',k:['cevşen','cevsen','jawshan'],tr:'Ortak Cevşen',en:'Shared Jawshan'},
+ {u:'https://herkul.app/ortak-tevhidname',k:['tevhid','tawhid'],tr:'Ortak Tevhidname',en:'Shared Tawhidname'},
  {u:'https://herkul.app/zikir/halka?id=tevbe',k:['tevbe','istiğfar','istigfar','istighfar','tawba','estağfirullah','estagfirullah'],tr:'Estağfirullah halkası',en:'Istighfar circle'},
  {u:'https://herkul.app/zikir/halka?id=salavat',k:['salavat','salawat'],tr:'Salavat halkası',en:'Salawat circle'},
  {u:'https://herkul.app/zikir/halka?id=yalatif',k:['latif'],tr:'Ya Latif halkası',en:'Ya Latif circle'},
+ {u:'https://herkul.app/ortak-daria',k:['daria','dâria','dária','kulub','kulûb'],tr:"Ortak El-Kulûbu'd Dâria",en:"Shared El-Kulubu'd Daria"},
  {u:'https://herkul.org/eserler#risale-i-nur',k:['risale'],tr:'Risale-i Nur',en:'Risale-i Nur'}
 ];
 const norm=x=>String(x||'').toLocaleLowerCase('tr').trim();
@@ -307,7 +309,7 @@ function monthScore(y,m){
 function weekSum(h,day){const d=parse(day);d.setDate(d.getDate()-((d.getDay()+6)%7));let n=0;for(let i=0;i<7;i++){if(ok(h,fmt(d)))n++;d.setDate(d.getDate()+1)}return n}
 function monthSum(h,day){const y=+day.slice(0,4),m=+day.slice(5,7);let n=0;for(let i=1;i<=dim(y,m);i++)if(ok(h,y+'-'+pad(m)+'-'+pad(i)))n++;return n}
 const pc=r=>Math.round(r*100)+'%';
-const fixLink=u=>String(u||'').replace(/^https:\/\/(?:www\.)?herkul\.org\/ortak-zikir\?id=/,'https://herkul.app/zikir/halka?id=');
+const fixLink=u=>String(u||'').replace(/^https:\/\/(?:www\.)?herkul\.org\/ortak-zikir\?id=/,'https://herkul.app/zikir/halka?id=').replace(/^https:\/\/(?:www\.)?herkul\.org\/(ortak-(?:kuran|cevsen|tevhidname|daria))(?=$|[?#])/,'https://herkul.app/$1');
 const IS_ANDROID=/Android/i.test(navigator.userAgent||'');
 function appHref(u){
   if(!IS_ANDROID)return u;
