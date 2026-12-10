@@ -18,6 +18,11 @@ create table public.logs (
   primary key (habit_id, day)
 );
 
+-- Table privileges for signed-in users (RLS below still limits rows to their owner).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.habits to authenticated;
+grant select, insert, update, delete on public.logs to authenticated;
+
 alter table public.habits enable row level security;
 alter table public.logs enable row level security;
 
