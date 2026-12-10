@@ -201,8 +201,9 @@ const SUGG=[
  {u:'https://herkul.org/ortak-kuran',k:["kur'an",'kuran','quran'],tr:"Ortak Kur'an",en:'Shared Quran'},
  {u:'https://herkul.org/ortak-cevsen',k:['cevşen','cevsen','jawshan'],tr:'Ortak Cevşen',en:'Shared Jawshan'},
  {u:'https://herkul.org/ortak-tevhidname',k:['tevhid','tawhid'],tr:'Ortak Tevhidname',en:'Shared Tawhidname'},
- {u:'https://herkul.org/ortak-zikir?id=tevbe',k:['tevbe','istiğfar','istigfar','istighfar','tawba'],tr:'Ortak zikir: Tevbe',en:'Shared dhikr: Tawbah'},
- {u:'https://herkul.org/ortak-zikir?id=salavat',k:['salavat','salawat'],tr:'Ortak zikir: Salavat',en:'Shared dhikr: Salawat'},
+ {u:'https://herkul.app/zikir/halka?id=tevbe',k:['tevbe','istiğfar','istigfar','istighfar','tawba','estağfirullah','estagfirullah'],tr:'Estağfirullah halkası',en:'Istighfar circle'},
+ {u:'https://herkul.app/zikir/halka?id=salavat',k:['salavat','salawat'],tr:'Salavat halkası',en:'Salawat circle'},
+ {u:'https://herkul.app/zikir/halka?id=yalatif',k:['latif'],tr:'Ya Latif halkası',en:'Ya Latif circle'},
  {u:'https://herkul.org/eserler#risale-i-nur',k:['risale'],tr:'Risale-i Nur',en:'Risale-i Nur'}
 ];
 const norm=x=>String(x||'').toLocaleLowerCase('tr').trim();
@@ -306,14 +307,15 @@ function monthScore(y,m){
 function weekSum(h,day){const d=parse(day);d.setDate(d.getDate()-((d.getDay()+6)%7));let n=0;for(let i=0;i<7;i++){if(ok(h,fmt(d)))n++;d.setDate(d.getDate()+1)}return n}
 function monthSum(h,day){const y=+day.slice(0,4),m=+day.slice(5,7);let n=0;for(let i=1;i<=dim(y,m);i++)if(ok(h,y+'-'+pad(m)+'-'+pad(i)))n++;return n}
 const pc=r=>Math.round(r*100)+'%';
+const fixLink=u=>String(u||'').replace(/^https:\/\/(?:www\.)?herkul\.org\/ortak-zikir\?id=/,'https://herkul.app/zikir/halka?id=');
 const IS_ANDROID=/Android/i.test(navigator.userAgent||'');
 function appHref(u){
   if(!IS_ANDROID)return u;
-  const m=/^https:\/\/(www\.)?herkul\.org(\/[^#?]*)?(\?[^#]*)?/.exec(u);
+  const m=/^https:\/\/(?:www\.)?(herkul\.(?:org|app))(\/[^#?]*)?(\?[^#]*)?/.exec(u);
   if(!m)return u;
-  return 'intent://herkul.org'+(m[2]||'/')+(m[3]||'')+'#Intent;scheme=https;package=org.herkul;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+  return 'intent://'+m[1]+(m[2]||'/')+(m[3]||'')+'#Intent;scheme=https;package=org.herkul;S.browser_fallback_url='+encodeURIComponent(u)+';end';
 }
-const lk=x=>{const u=x.link||autoLink(x.name);return u&&/^https:\/\//.test(u)?`<a class="lnk" href="${esc(appHref(u))}" target="_blank" rel="noopener">${t('openLink')}</a>`:''};
+const lk=x=>{const u=fixLink(x.link||autoLink(x.name));return u&&/^https:\/\//.test(u)?`<a class="lnk" href="${esc(appHref(u))}" target="_blank" rel="noopener">${t('openLink')}</a>`:''};
 
 /* ---------- views ---------- */
 function vToday(){
