@@ -140,7 +140,7 @@ editGoal:'Hedefi düzenle',newGoal:'Yeni hedef',goalName:'Hedef adı',ph:'Örn. 
 optDaily:'Günlük',optWeekly:'Haftalık',optMonthly:'Aylık',type:'Tür',optCheck:'Yaptım / yapmadım',optCount:'Sayı',
 goalDaily:'Günlük hedef sayısı',goalWeekly:'Haftada kaç kez',goalMonthly:'Ayda kaç kez',save:'Kaydet',cancel:'Vazgeç',
 addGoal:'Hedef ekle',noGoalsShort:'Henüz hedef yok.',edit:'Düzenle',del:'Sil',sure:'Emin misin?',quickAdd:'Hızlı ekle',
-nameReq:'Hedef adı yaz',link:'Bağlantı (isteğe bağlı)',sugLabel:'Önerilen bağlantılar',linkPh:'https://…',openLink:'Aç ↗',badLink:'Bağlantı https:// ile başlamalı',saved:'Kaydedildi',added:'Eklendi',
+nameReq:'Hedef adı yaz',delAll:'Tümünü sil',delAllSure:'Tüm hedefler ve işaretler silinecek. Bu geri alınamaz.',delAllYes:'Evet, hepsini sil',deleted:'Silindi',link:'Bağlantı (isteğe bağlı)',sugLabel:'Önerilen bağlantılar',linkPh:'https://…',openLink:'Aç ↗',badLink:'Bağlantı https:// ile başlamalı',saved:'Kaydedildi',added:'Eklendi',
 MON:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
 MS:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],
 DN:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']},
@@ -166,7 +166,7 @@ editGoal:'Edit goal',newGoal:'New goal',goalName:'Goal name',ph:'e.g. Morning wa
 optDaily:'Daily',optWeekly:'Weekly',optMonthly:'Monthly',type:'Type',optCheck:'Done / not done',optCount:'Count',
 goalDaily:'Daily target count',goalWeekly:'Times per week',goalMonthly:'Times per month',save:'Save',cancel:'Cancel',
 addGoal:'Add goal',noGoalsShort:'No goals yet.',edit:'Edit',del:'Delete',sure:'Sure?',quickAdd:'Quick add',
-nameReq:'Enter a goal name',link:'Link (optional)',sugLabel:'Suggested links',linkPh:'https://…',openLink:'Open ↗',badLink:'The link must start with https://',saved:'Saved',added:'Added',
+nameReq:'Enter a goal name',delAll:'Delete all',delAllSure:'All goals and check-ins will be deleted. This cannot be undone.',delAllYes:'Yes, delete everything',deleted:'Deleted',link:'Link (optional)',sugLabel:'Suggested links',linkPh:'https://…',openLink:'Open ↗',badLink:'The link must start with https://',saved:'Saved',added:'Added',
 MON:['January','February','March','April','May','June','July','August','September','October','November','December'],
 MS:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
 DN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}
@@ -230,6 +230,7 @@ function pushLog(id,day,v){
 }
 let LINKCOL=false;
 function pushHabit(h){if(!sb||!USER)return;const row={id:h.id,name:h.name,period:h.period,kind:h.kind,goal:h.goal,start_date:h.start};if(h.link||LINKCOL)row.link=h.link||null;enqueue(()=>sb.from('habits').upsert(row).then(chk))}
+function delAllHabits(){if(!sb||!USER)return;enqueue(()=>sb.from('habits').delete().not('id','is',null).then(chk))}
 function delHabit(id){if(!sb||!USER)return;enqueue(()=>sb.from('habits').delete().eq('id',id).then(chk))}
 async function fetchAll(t){let out=[],from=0;for(;;){const{data,error}=await sb.from(t).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 async function loadAll(){
@@ -418,6 +419,11 @@ function vGoals(){
     <button class="btn sm" data-a="edit" data-id="${x.id}">${t('edit')}</button>
     <button class="btn sm danger" data-a="del" data-id="${x.id}">${CONF===x.id?t('sure'):t('del')}</button></div>`});
   h+='</div>';
+  if(S.habits.length){
+    h+=CONF==='ALL'
+      ?`<div class="card"><div class="note">${t('delAllSure')}</div><div class="acts"><button class="btn danger" data-a="delall">${t('delAllYes')}</button><button class="btn" data-a="delcancel">${t('cancel')}</button></div></div>`
+      :`<button class="btn danger" data-a="delall">${t('delAll')}</button>`;
+  }
   h+='<div class="sec">'+t('quickAdd')+'</div><div class="chips">'+PRESETS.map((p,i)=>S.habits.some(x=>norm(x.name)===norm(p.n.tr)||norm(x.name)===norm(p.n.en))?'':`<button class="chip" data-a="preset" data-i="${i}">+ ${esc(p.n[LANG])}</button>`).join('')+'</div>';
   return h+'</div>';
 }
@@ -466,6 +472,8 @@ document.addEventListener('click',async e=>{
     case 'new':D={id:null,name:'',link:'',auto:'',period:'day',kind:'check',goal:1};break;
     case 'edit':D={...H};D.auto=autoLink(H.name);if(!D.link)D.link=D.auto;break;
     case 'cancel':D=null;break;
+    case 'delcancel':CONF=null;break;
+    case 'delall':if(CONF==='ALL'){S.habits=[];S.logs={};delAllHabits();CONF=null;toast(t('deleted'))}else CONF='ALL';break;
     case 'del':if(CONF===id){S.habits=S.habits.filter(x=>x.id!==id);delHabit(id);CONF=null}else CONF=id;break;
     case 'preset':{const p=PRESETS[+b.dataset.i];const al=autoLink(p.n[LANG]);D={id:null,name:p.n[LANG],link:al,auto:al,period:p.period,kind:p.kind,goal:p.goal};render();window.scrollTo(0,0);return}
     case 'sugg':D.link=b.dataset.u;break;
