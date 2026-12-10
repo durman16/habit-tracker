@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çetele</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* Design: sage green, calm surfaces; bottom tab bar, single column, table scrolls horizontally */
+:root{--bg:#f2f6f2;--surface:#ffffff;--ink:#1a2a21;--muted:#5d7066;--line:#d8e2db;--accent:#3a7b59;--accent-ink:#ffffff;--accent-soft:#dcece3;--warn:#b0701a;--warn-soft:#f6e9d2;--hd:'Literata',Georgia,serif;--bd:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--surface:#18231d;--ink:#e6efe9;--muted:#92a89b;--line:#2a3a31;--accent:#6fbf94;--accent-ink:#0d1a13;--accent-soft:#213b2d;--warn:#e0a85a;--warn-soft:#3a2d16;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--surface:#18231d;--ink:#e6efe9;--muted:#92a89b;--line:#2a3a31;--accent:#6fbf94;--accent-ink:#0d1a13;--accent-soft:#213b2d;--warn:#e0a85a;--warn-soft:#3a2d16;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-size:16px;line-height:1.4}
+h1,h2,h3{font-family:var(--hd);font-weight:600;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:640px;margin:0 auto;min-height:100%;padding:0 16px 96px}
+header.top{padding:18px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header.top h1{font-size:26px}
+#sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;width:100%;max-width:640px}
+.tab{flex:1;background:none;border:0;padding:14px 4px 13px;font-size:14px;font-weight:600;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
+.tab.on{color:var(--accent);border-top-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.navrow h2{font-size:20px;text-align:center;flex:1}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:600}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.muted{color:var(--muted)}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px}
+.sum{display:flex;align-items:center;gap:16px}
+.sum .big{font-family:var(--hd);font-size:30px;font-weight:600;line-height:1}
+.sum small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.sec{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 2px 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .rt{flex:1;min-width:0}
+.row .rt b{font-weight:600;display:block;overflow-wrap:anywhere}
+.row .rt span{font-size:13px;color:var(--muted)}
+.chk{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);flex:none;display:grid;place-items:center;color:var(--accent-ink)}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.chk.on::after{content:"";width:10px;height:6px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg) translate(1px,-1px)}
+.step{display:flex;align-items:center;gap:6px}
+.step .sb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:18px;line-height:1}
+.step .sv{min-width:46px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--accent-soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.grid{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.grid table{border-collapse:separate;border-spacing:0;font-size:12px}
+.grid th,.grid td{padding:3px 2px;text-align:center;font-variant-numeric:tabular-nums}
+.grid th.nm{position:sticky;left:0;background:var(--surface);text-align:left;padding:6px 10px;min-width:122px;max-width:122px;font-size:13px;font-weight:600;z-index:1;border-right:1px solid var(--line)}
+.grid th.nm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.grid thead th{color:var(--muted);font-weight:600;padding-top:8px}
+.grid thead th.td{color:var(--accent)}
+.grid td.pc{padding:0 10px;font-weight:700;color:var(--accent)}
+.grid tr+tr th,.grid tr+tr td{border-top:1px solid var(--line)}
+.c{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:10px;font-weight:700;color:var(--ink);padding:0}
+.c.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.c.part{background:var(--accent-soft);border-color:var(--accent)}
+.c.fut{opacity:.45}
+.seg{display:flex;background:var(--accent-soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:8px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font-family:var(--hd);font-size:56px;font-weight:600;line-height:1;color:var(--accent)}
+.score .l{color:var(--muted);font-size:14px;margin-top:4px}
+.rrow{padding:10px 0;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .top{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.rrow .top span:last-child{font-variant-numeric:tabular-nums;color:var(--accent)}
+.rrow small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.ybars{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:18px}
+.yb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.yb .col{width:100%;border-radius:6px 6px 2px 2px;background:var(--accent);min-height:3px}
+.yb .col.nil{background:var(--line)}
+.yb em{font-style:normal;font-size:11px;font-weight:700;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.yb span{font-size:11px;color:var(--muted);margin-top:5px}
+.form label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.form input,.form select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.form .two{display:flex;gap:10px}.form .two>div{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+textarea.ta{width:100%;min-height:180px;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+</style>
+<div id="app">
+  <header class="top"><h1>Çetele</h1><span id="sync"></span></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div class="in">
+  <button class="tab" data-a="nav" data-v="today">Bugün</button>
+  <button class="tab" data-a="nav" data-v="month">Ay</button>
+  <button class="tab" data-a="nav" data-v="report">Rapor</button>
+  <button class="tab" data-a="nav" data-v="goals">Hedefler</button>
+</div></nav>
+<div id="toast" role="status"></div>
+<script>
+
+const I18N={
+tr:{tab_today:'Bugün',tab_month:'Ay',tab_report:'Rapor',tab_goals:'Hedefler',
+saveFail:'Kaydedilemedi. İnternetini kontrol et.',loadFail:'Veri yüklenemedi, sayfayı yenile',logout:'Çıkış',
+authShort:'E-posta yaz ve en az 6 karakterlik şifre gir.',wait:'Bekle…',
+signedUp:'Kayıt oluşturuldu. E-postana gelen onay bağlantısına dokun, sonra giriş yap.',
+badLogin:'E-posta ya da şifre yanlış.',exists:'Bu e-posta zaten kayıtlı, giriş yap.',failed:'İşlem yapılamadı: ',
+setupTitle:'Kurulum eksik',setupBody:'config.js dosyasına Supabase adresini ve anahtarını yaz. README.md dosyasında adımlar var.',
+authTitle:'Çeteleni aç',authSub:'Hesabın sadece sana ait. Hedeflerini ve işaretlerini her cihazdan görürsün.',
+email:'E-posta',pass:'Şifre (en az 6 karakter)',login:'Giriş yap',signup:'Kayıt ol',loading:'Yükleniyor…',
+everyDay:'Her gün',daily:'Günlük ',perWeek:n=>'Haftada '+n+' kez',perMonth:n=>'Ayda '+n+' kez',
+prevDay:'Önceki gün',nextDay:'Sonraki gün',dailyDone:'günlük hedef tamamlandı',backToday:'Bugüne dön',secDaily:'Günlük',
+dec:'Azalt',inc:'Artır',complete:'Hedefi tamamla',mark:'işaretle',secPeriodic:'Haftalık ve aylık',thisWeek:'Bu hafta',thisMonth:'Bu ay',
+noGoals:'Henüz hedef yok. Hedefler sekmesinden ekle.',prevMonth:'Önceki ay',nextMonth:'Sonraki ay',monthScore:'Ay başarısı: ',
+hint:'Hücreye dokun, o günü işaretle. Sayılı hedeflerde dokunmak hedefi tamamlar; tam sayıyı Bugün sekmesinde gir.',
+noMonth:'Bu ay için veri yok.',overall:'genel başarı',longest:n=>' · en uzun seri '+n+' gün',uDay:'gün',uTimes:'kez',
+summary:'Özet',best:'En iyi: ',improve:'Geliştirilecek: ',noYear:'Bu yıl için veri yok.',
+yearAvg:(y,m)=>y+' yıllık ortalama · '+m+' işaret',byGoal:'Hedeflere göre yıl',monthsData:n=>n+' ay veri',bestMonth:'En iyi ay',
+noData:'Veri yok',monthTitle:(m,y)=>m+' '+y+' Çetele Raporu',overallLbl:'Genel başarı: ',yearTitle:y=>y+' Yıl Sonu Raporu',
+segMonth:'Ay sonu',segYear:'Yıl sonu',prev:'Önceki',next:'Sonraki',copyBtn:'Raporu kopyala',copied:'Rapor kopyalandı',
+editGoal:'Hedefi düzenle',newGoal:'Yeni hedef',goalName:'Hedef adı',ph:'Örn. Teheccüd namazı',freq:'Sıklık',
+optDaily:'Günlük',optWeekly:'Haftalık',optMonthly:'Aylık',type:'Tür',optCheck:'Yaptım / yapmadım',optCount:'Sayı',
+goalDaily:'Günlük hedef sayısı',goalWeekly:'Haftada kaç kez',goalMonthly:'Ayda kaç kez',save:'Kaydet',cancel:'Vazgeç',
+addGoal:'Hedef ekle',noGoalsShort:'Henüz hedef yok.',edit:'Düzenle',del:'Sil',sure:'Emin misin?',quickAdd:'Hızlı ekle',
+nameReq:'Hedef adı yaz',saved:'Kaydedildi',added:'Eklendi',
+MON:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
+MS:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],
+DN:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']},
+en:{tab_today:'Today',tab_month:'Month',tab_report:'Report',tab_goals:'Goals',
+saveFail:'Could not save. Check your connection.',loadFail:'Could not load your data. Refresh the page.',logout:'Sign out',
+authShort:'Enter your email and a password of at least 6 characters.',wait:'Please wait…',
+signedUp:'Account created. Tap the confirmation link in your email, then sign in.',
+badLogin:'Wrong email or password.',exists:'This email is already registered. Sign in instead.',failed:'Something went wrong: ',
+setupTitle:'Setup incomplete',setupBody:'Add your Supabase URL and key to config.js. The steps are in README.md.',
+authTitle:'Open your tracker',authSub:'Your account is private. See your goals and check-ins on any device.',
+email:'Email',pass:'Password (at least 6 characters)',login:'Sign in',signup:'Sign up',loading:'Loading…',
+everyDay:'Every day',daily:'Daily ',perWeek:n=>n+'× per week',perMonth:n=>n+'× per month',
+prevDay:'Previous day',nextDay:'Next day',dailyDone:'daily goals done',backToday:'Back to today',secDaily:'Daily',
+dec:'Decrease',inc:'Increase',complete:'Complete goal',mark:'mark done',secPeriodic:'Weekly and monthly',thisWeek:'This week',thisMonth:'This month',
+noGoals:'No goals yet. Add some in the Goals tab.',prevMonth:'Previous month',nextMonth:'Next month',monthScore:'Month score: ',
+hint:'Tap a cell to mark that day. For count goals, tapping completes the target; enter exact numbers in the Today tab.',
+noMonth:'No data for this month.',overall:'overall score',longest:n=>' · longest streak '+n+' days',uDay:'days',uTimes:'times',
+summary:'Summary',best:'Best: ',improve:'To improve: ',noYear:'No data for this year.',
+yearAvg:(y,m)=>y+' yearly average · '+m+' check-ins',byGoal:'Year by goal',monthsData:n=>n+(n===1?' month':' months')+' of data',bestMonth:'Best month',
+noData:'No data',monthTitle:(m,y)=>m+' '+y+' Habit Report',overallLbl:'Overall score: ',yearTitle:y=>y+' Year-End Report',
+segMonth:'Month-end',segYear:'Year-end',prev:'Previous',next:'Next',copyBtn:'Copy report',copied:'Report copied',
+editGoal:'Edit goal',newGoal:'New goal',goalName:'Goal name',ph:'e.g. Morning walk',freq:'Frequency',
+optDaily:'Daily',optWeekly:'Weekly',optMonthly:'Monthly',type:'Type',optCheck:'Done / not done',optCount:'Count',
+goalDaily:'Daily target count',goalWeekly:'Times per week',goalMonthly:'Times per month',save:'Save',cancel:'Cancel',
+addGoal:'Add goal',noGoalsShort:'No goals yet.',edit:'Edit',del:'Delete',sure:'Sure?',quickAdd:'Quick add',
+nameReq:'Enter a goal name',saved:'Saved',added:'Added',
+MON:['January','February','March','April','May','June','July','August','September','October','November','December'],
+MS:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+DN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}
+};
+let LANG='en';
+try{const sv=localStorage.getItem('cetele_lang');LANG=sv||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en')}catch(e){LANG=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'}
+const t=k=>I18N[LANG][k];
+const MON=new Proxy([],{get:(_,k)=>I18N[LANG].MON[k]}),MS=new Proxy([],{get:(_,k)=>I18N[LANG].MS[k]}),DN=new Proxy([],{get:(_,k)=>I18N[LANG].DN[k]});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dim=(y,m)=>new Date(y,m,0).getDate();
+const TODAY=fmt(new Date());
+
+const PRESETS=[
+ {n:{tr:'Teheccüd namazı',en:'Night prayer'},period:'day',kind:'check',goal:1},
+ {n:{tr:'Oruç',en:'Fasting'},period:'week',kind:'check',goal:2},
+ {n:{tr:"Kur'an (sayfa)",en:'Quran (pages)'},period:'day',kind:'count',goal:5},
+ {n:{tr:'Risale (sayfa)',en:'Reading (pages)'},period:'day',kind:'count',goal:5},
+ {n:{tr:'İstiğfar',en:'Istighfar'},period:'day',kind:'count',goal:33},
+ {n:{tr:'Salavat',en:'Salawat'},period:'day',kind:'count',goal:33},
+ {n:{tr:'Hacet namazı',en:'Prayer of need'},period:'week',kind:'check',goal:2},
+ {n:{tr:'Kaza orucu',en:'Make-up fast'},period:'month',kind:'check',goal:2},
+ {n:{tr:'Su (bardak)',en:'Water (glasses)'},period:'day',kind:'count',goal:8},
+ {n:{tr:'Yürüyüş',en:'Walk'},period:'week',kind:'check',goal:3}
+];
+
+let S={habits:[],logs:{},demo:false},USER=null,LOADING=false,AUTH={email:"",pass:"",msg:""},sb=null;
+let V='today',DAY=TODAY,MC={y:+TODAY.slice(0,4),m:+TODAY.slice(5,7)},RM='month',RC={y:MC.y,m:MC.m},D=null,CONF=null,SHOWTXT=null;
+let GS=0,SCROLLTO=true;
+
+
+/* ---------- storage (Supabase) ---------- */
+let Q=Promise.resolve();
+const chk=r=>{if(r&&r.error)throw r.error};
+function enqueue(fn){Q=Q.then(fn).catch(()=>toast(t('saveFail')))}
+function pushLog(id,day,v){
+  if(!sb||!USER)return;
+  if(v>0)enqueue(()=>sb.from('logs').upsert({habit_id:id,day,value:v},{onConflict:'habit_id,day'}).then(chk));
+  else enqueue(()=>sb.from('logs').delete().eq('habit_id',id).eq('day',day).then(chk));
+}
+function pushHabit(h){if(!sb||!USER)return;enqueue(()=>sb.from('habits').upsert({id:h.id,name:h.name,period:h.period,kind:h.kind,goal:h.goal,start_date:h.start}).then(chk))}
+function delHabit(id){if(!sb||!USER)return;enqueue(()=>sb.from('habits').delete().eq('id',id).then(chk))}
+async function fetchAll(t){let out=[],from=0;for(;;){const{data,error}=await sb.from(t).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+async function loadAll(){
+  LOADING=true;render();
+  try{
+    const hs=await fetchAll('habits'),ls=await fetchAll('logs');
+    hs.sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+    S={habits:hs.map(r=>({id:r.id,name:r.name,period:r.period,kind:r.kind,goal:r.goal,start:r.start_date})),logs:{},demo:false};
+    ls.forEach(r=>{(S.logs[r.day]=S.logs[r.day]||{})[r.habit_id]=r.value});
+  }catch(e){toast(t('loadFail'))}
+  LOADING=false;render();
+}
+function userBar(){
+  const el=$('#sync');
+  el.innerHTML=(USER?`<span>${esc(USER.email||'')}</span><button class="btn sm" data-a="logout">${t('logout')}</button>`:'')+`<button class="btn sm" data-a="lang" aria-label="Language">${LANG==='tr'?'EN':'TR'}</button>`;
+}
+async function doAuth(kind){
+  if(!sb)return;
+  const email=AUTH.email.trim(),pass=AUTH.pass;
+  if(!email||pass.length<6){AUTH.msg=t('authShort');render();return}
+  AUTH.msg=t('wait');render();
+  try{
+    if(kind==='signup'){
+      const{data,error}=await sb.auth.signUp({email,password:pass});
+      if(error)throw error;
+      AUTH.msg=data.session?'':t('signedUp');
+    }else{
+      const{error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;AUTH.msg='';
+    }
+  }catch(e){AUTH.msg=/Invalid login/i.test(e.message)?t('badLogin'):/already/i.test(e.message)?t('exists'):t('failed')+e.message}
+  render();
+}
+function vAuth(){
+  const cfg=window.CETELE_CONFIG||{};
+  if(!cfg.url||!cfg.key||!window.supabase)return `<div class="card"><b>${t('setupTitle')}</b><div class="muted" style="margin-top:6px">${t('setupBody')}</div></div>`;
+  return `<div class="card form"><h2 style="font-size:22px">${t('authTitle')}</h2><div class="muted" style="margin-top:4px">${t('authSub')}</div>
+  <label for="a-mail">${t('email')}</label><input id="a-mail" data-auth="email" type="email" autocomplete="email" value="${esc(AUTH.email)}">
+  <label for="a-pass">${t('pass')}</label><input id="a-pass" data-auth="pass" type="password" autocomplete="current-password" value="${esc(AUTH.pass)}">
+  ${AUTH.msg?`<div class="note" style="margin-top:12px">${esc(AUTH.msg)}</div>`:''}
+  <div class="acts"><button class="btn pri" data-a="login">${t('login')}</button><button class="btn" data-a="signup">${t('signup')}</button></div></div>`;
+}
+
+/* ---------- calculations ---------- */
+const val=(id,day)=>(S.logs[day]&&S.logs[day][id])||0;
+function setVal(id,day,v){
+  v=Math.max(0,Math.round(v));
+  if(v>0){(S.logs[day]=S.logs[day]||{})[id]=v}
+  else if(S.logs[day]){delete S.logs[day][id];if(!Object.keys(S.logs[day]).length)delete S.logs[day]}
+  pushLog(id,day,v);
+}
+const isCount=h=>h.period==='day'&&h.kind==='count';
+const ok=(h,day)=>{const v=val(h.id,day);return isCount(h)?v>=h.goal:v>=1};
+const label=h=>h.period==='day'?(h.kind==='count'?t('daily')+h.goal:t('everyDay')):h.period==='week'?t('perWeek')(h.goal):t('perMonth')(h.goal);
+function stat(h,y,m){
+  const ym=y+'-'+pad(m),a0=ym+'-01',b0=ym+'-'+pad(dim(y,m));
+  const a=h.start>a0?h.start:a0,b=TODAY<b0?TODAY:b0;
+  if(a>b)return null;
+  const days=[];for(let d=parse(a);fmt(d)<=b;d.setDate(d.getDate()+1))days.push(fmt(d));
+  const done=days.filter(x=>ok(h,x)).length;
+  let target=days.length;
+  if(h.period==='week')target=Math.max(1,Math.round(h.goal*days.length/7));
+  if(h.period==='month')target=Math.max(1,Math.round(h.goal*days.length/dim(y,m)));
+  let best=0,run=0;days.forEach(x=>{if(ok(h,x)){run++;best=Math.max(best,run)}else run=0});
+  return{rate:Math.min(1,done/target),done,target,best};
+}
+function monthScore(y,m){
+  const items=S.habits.map(h=>({h,s:stat(h,y,m)})).filter(x=>x.s);
+  if(!items.length)return null;
+  return{score:items.reduce((a,x)=>a+x.s.rate,0)/items.length,items};
+}
+function weekSum(h,day){const d=parse(day);d.setDate(d.getDate()-((d.getDay()+6)%7));let n=0;for(let i=0;i<7;i++){if(ok(h,fmt(d)))n++;d.setDate(d.getDate()+1)}return n}
+function monthSum(h,day){const y=+day.slice(0,4),m=+day.slice(5,7);let n=0;for(let i=1;i<=dim(y,m);i++)if(ok(h,y+'-'+pad(m)+'-'+pad(i)))n++;return n}
+const pc=r=>Math.round(r*100)+'%';
+
+/* ---------- views ---------- */
+function vToday(){
+  const d=parse(DAY);
+  const dh=S.habits.filter(h=>h.period==='day'),ph=S.habits.filter(h=>h.period!=='day');
+  const done=dh.filter(h=>ok(h,DAY)).length,p=dh.length?done/dh.length:0;
+  const C=2*Math.PI*26;
+  let h=`<div class="navrow"><button class="ib" data-a="dprev" aria-label="${t('prevDay')}">‹</button><h2>${DN[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</h2><button class="ib" data-a="dnext" aria-label="${t('nextDay')}">›</button></div>`;
+  h+='<div class="stack">';
+  h+=`<div class="card sum"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent-soft)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 32 32)"/></svg><div><div class="big">${done} / ${dh.length}</div><small>${t('dailyDone')}${DAY!==TODAY?' · <button class="btn sm" data-a="dtoday">'+t('backToday')+'</button>':''}</small></div></div>`;
+  if(dh.length){h+='<div class="sec">'+t('secDaily')+'</div><div class="card">';
+    dh.forEach(x=>{const v=val(x.id,DAY);
+      if(isCount(x)){h+=`<div class="row"><div class="rt"><b>${esc(x.name)}</b><span>${v} / ${x.goal}</span><div class="bar"><i style="width:${Math.min(100,v/x.goal*100)}%"></i></div></div><div class="step"><button class="sb" data-a="dec" data-id="${x.id}" aria-label="${t('dec')}">−</button><span class="sv">${v}</span><button class="sb" data-a="inc" data-id="${x.id}" aria-label="${t('inc')}">+</button><button class="chk ${ok(x,DAY)?'on':''}" data-a="full" data-id="${x.id}" aria-label="${t('complete')}"></button></div></div>`}
+      else{h+=`<div class="row"><button class="chk ${ok(x,DAY)?'on':''}" data-a="tgl" data-id="${x.id}" aria-label="${esc(x.name)} ${t('mark')}"></button><div class="rt"><b>${esc(x.name)}</b></div></div>`}
+    });h+='</div>'}
+  if(ph.length){h+='<div class="sec">'+t('secPeriodic')+'</div><div class="card">';
+    ph.forEach(x=>{const n=x.period==='week'?weekSum(x,DAY):monthSum(x,DAY);
+      h+=`<div class="row"><button class="chk ${ok(x,DAY)?'on':''}" data-a="tgl" data-id="${x.id}" aria-label="${esc(x.name)} ${t('mark')}"></button><div class="rt"><b>${esc(x.name)}</b><span>${x.period==='week'?t('thisWeek'):t('thisMonth')} ${n} / ${x.goal}</span><div class="bar"><i style="width:${Math.min(100,n/x.goal*100)}%"></i></div></div></div>`});
+    h+='</div>'}
+  if(!S.habits.length)h+='<div class="card muted">'+t('noGoals')+'</div>';
+  return h+'</div>';
+}
+function vMonth(){
+  const{y,m}=MC,n=dim(y,m);
+  let h=`<div class="navrow"><button class="ib" data-a="mprev" aria-label="${t('prevMonth')}">‹</button><h2>${MON[m-1]} ${y}</h2><button class="ib" data-a="mnext" aria-label="${t('nextMonth')}">›</button></div><div class="stack">`;
+  let tb='<table><thead><tr><th class="nm"></th>';
+  for(let d=1;d<=n;d++){tb+=`<th class="${y+'-'+pad(m)+'-'+pad(d)===TODAY?'td':''}">${d}</th>`}
+  tb+='<th>%</th></tr></thead><tbody>';
+  S.habits.forEach(x=>{const st=stat(x,y,m);
+    tb+=`<tr><th class="nm">${esc(x.name)}<small>${label(x)}</small></th>`;
+    for(let d=1;d<=n;d++){const ds=y+'-'+pad(m)+'-'+pad(d),v=val(x.id,ds),on=ok(x,ds);
+      tb+=`<td><button class="c ${on?'on':v>0?'part':''} ${ds>TODAY?'fut':''}" data-a="cell" data-id="${x.id}" data-day="${ds}" aria-label="${esc(x.name)} ${d}">${isCount(x)&&v?v:''}</button></td>`}
+    tb+=`<td class="pc">${st?pc(st.rate):'–'}</td></tr>`});
+  tb+='</tbody></table>';
+  h+=`<div class="grid">${tb}</div>`;
+  const ms=monthScore(y,m);
+  h+=`<div class="card"><b>${t('monthScore')}${ms?pc(ms.score):'–'}</b><div class="muted" style="font-size:14px;margin-top:4px">${t('hint')}</div></div></div>`;
+  return h;
+}
+function monthReport(){
+  const{y,m}=RC,r=monthScore(y,m);
+  if(!r)return '<div class="card muted">'+t('noMonth')+'</div>';
+  const items=[...r.items].sort((a,b)=>b.s.rate-a.s.rate);
+  let h=`<div class="card score"><div class="n">${pc(r.score)}</div><div class="l">${MON[m-1]} ${y} ${t('overall')}</div></div><div class="card">`;
+  items.forEach(({h:x,s})=>{
+    const extra=x.period==='day'?t('longest')(s.best):'';
+    const unit=x.period==='day'?t('uDay'):t('uTimes');
+    h+=`<div class="rrow"><div class="top"><span>${esc(x.name)}</span><span>${pc(s.rate)}</span></div><div class="bar"><i style="width:${s.rate*100}%"></i></div><small>${s.done} / ${s.target} ${unit}${extra}</small></div>`});
+  h+='</div>';
+  const top=items[0],low=items[items.length-1];
+  h+=`<div class="card"><b>${t('summary')}</b><div style="margin-top:6px">${t('best')}${esc(top.h.name)} (${pc(top.s.rate)})</div>`;
+  if(items.length>1&&low.s.rate<1)h+=`<div>${t('improve')}${esc(low.h.name)} (${pc(low.s.rate)})</div>`;
+  return h+'</div>';
+}
+function yearReport(){
+  const y=RC.y;let h='';
+  const ms=[];for(let m=1;m<=12;m++)ms.push(monthScore(y,m));
+  const vals=ms.filter(Boolean);
+  if(!vals.length)return '<div class="card muted">'+t('noYear')+'</div>';
+  const avg=vals.reduce((a,x)=>a+x.score,0)/vals.length;
+  let marks=0;Object.keys(S.logs).filter(k=>k.startsWith(y+'-')).forEach(k=>{S.habits.forEach(x=>{if(ok(x,k))marks++})});
+  h+=`<div class="card score"><div class="n">${pc(avg)}</div><div class="l">${t('yearAvg')(y,marks)}</div></div>`;
+  h+='<div class="card"><div class="ybars">';
+  ms.forEach((x,i)=>{const p=x?x.score:0;h+=`<div class="yb"><em>${x?Math.round(p*100):''}</em><div class="col ${x?'':'nil'}" style="height:${x?Math.max(3,p*100):3}%"></div><span>${MS[i]}</span></div>`});
+  h+=`</div></div><div class="card"><b>${t('byGoal')}</b><div style="height:6px"></div>`;
+  S.habits.map(x=>{const rs=[];for(let m=1;m<=12;m++){const s=stat(x,y,m);if(s)rs.push(s.rate)}return{x,r:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,n:rs.length}})
+   .filter(o=>o.r!==null).sort((a,b)=>b.r-a.r).forEach(o=>{
+    h+=`<div class="rrow"><div class="top"><span>${esc(o.x.name)}</span><span>${pc(o.r)}</span></div><div class="bar"><i style="width:${o.r*100}%"></i></div><small>${t('monthsData')(o.n)} · ${label(o.x)}</small></div>`});
+  const best=ms.map((x,i)=>x?{i,s:x.score}:null).filter(Boolean).sort((a,b)=>b.s-a.s)[0];
+  h+=`</div><div class="card"><b>${t('bestMonth')}</b><div style="margin-top:6px">${MON[best.i]} (${pc(best.s)})</div></div>`;
+  return h;
+}
+const t0=(m,y)=>t('monthTitle')(MON[m-1],y);
+function reportText(){
+  const{y,m}=RC;let out='';
+  if(RM==='month'){const r=monthScore(y,m);if(!r)return t('noData');
+    out=t0(m,y)+'\n'+t('overallLbl')+pc(r.score)+'\n\n';
+    r.items.forEach(({h,s})=>{out+=`- ${h.name}: ${pc(s.rate)} (${s.done}/${s.target})\n`})}
+  else{out=t('yearTitle')(y)+'\n\n';
+    for(let k=1;k<=12;k++){const r=monthScore(y,k);if(r)out+=`${MON[k-1]}: ${pc(r.score)}\n`}
+    out+='\n';S.habits.forEach(x=>{const rs=[];for(let k=1;k<=12;k++){const s=stat(x,y,k);if(s)rs.push(s.rate)}if(rs.length)out+=`- ${x.name}: ${pc(rs.reduce((a,b)=>a+b,0)/rs.length)}\n`})}
+  return out;
+}
+function vReport(){
+  const{y,m}=RC;
+  let h=`<div class="seg" role="tablist"><button class="${RM==='month'?'on':''}" data-a="rmode" data-v="month">${t('segMonth')}</button><button class="${RM==='year'?'on':''}" data-a="rmode" data-v="year">${t('segYear')}</button></div>`;
+  h+=`<div class="navrow" style="margin-top:14px"><button class="ib" data-a="rprev" aria-label="${t('prev')}">‹</button><h2>${RM==='month'?MON[m-1]+' '+y:y}</h2><button class="ib" data-a="rnext" aria-label="${t('next')}">›</button></div><div class="stack">`;
+  h+=RM==='month'?monthReport():yearReport();
+  h+=`<button class="btn" data-a="copy">${t('copyBtn')}</button>`;
+  if(SHOWTXT)h+=`<textarea class="ta" id="rt" readonly>${esc(SHOWTXT)}</textarea>`;
+  return h+'</div>';
+}
+function vGoals(){
+  let h='<div class="stack">';
+  if(D){
+    const dayP=D.period==='day',cnt=dayP&&D.kind==='count';
+    h+=`<div class="card form"><h3>${D.id?t('editGoal'):t('newGoal')}</h3>
+    <label for="f-name">${t('goalName')}</label><input id="f-name" data-f="name" value="${esc(D.name)}" maxlength="60" placeholder="${t('ph')}">
+    <div class="two"><div><label for="f-period">${t('freq')}</label><select id="f-period" data-f="period"><option value="day"${D.period==='day'?' selected':''}>${t('optDaily')}</option><option value="week"${D.period==='week'?' selected':''}>${t('optWeekly')}</option><option value="month"${D.period==='month'?' selected':''}>${t('optMonthly')}</option></select></div>
+    ${dayP?`<div><label for="f-kind">${t('type')}</label><select id="f-kind" data-f="kind"><option value="check"${D.kind==='check'?' selected':''}>${t('optCheck')}</option><option value="count"${D.kind==='count'?' selected':''}>${t('optCount')}</option></select></div>`:''}</div>
+    ${(cnt||!dayP)?`<label for="f-goal">${cnt?t('goalDaily'):D.period==='week'?t('goalWeekly'):t('goalMonthly')}</label><input id="f-goal" data-f="goal" type="number" inputmode="numeric" min="1" max="999" value="${D.goal}">`:''}
+    <div class="acts"><button class="btn pri" data-a="save">${t('save')}</button><button class="btn" data-a="cancel">${t('cancel')}</button></div></div>`;
+  }else{h+='<button class="btn pri" data-a="new">'+t('addGoal')+'</button>'}
+  h+='<div class="card">';
+  if(!S.habits.length)h+='<div class="muted">'+t('noGoalsShort')+'</div>';
+  S.habits.forEach(x=>{
+    h+=`<div class="row"><div class="rt"><b>${esc(x.name)}</b><span>${label(x)}</span></div>
+    <button class="btn sm" data-a="edit" data-id="${x.id}">${t('edit')}</button>
+    <button class="btn sm danger" data-a="del" data-id="${x.id}">${CONF===x.id?t('sure'):t('del')}</button></div>`});
+  h+='</div>';
+  h+='<div class="sec">'+t('quickAdd')+'</div><div class="chips">'+PRESETS.map((p,i)=>`<button class="chip" data-a="preset" data-i="${i}">+ ${esc(p.n[LANG])}</button>`).join('')+'</div>';
+  return h+'</div>';
+}
+function render(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('.tab').forEach(b=>b.textContent=t('tab_'+b.dataset.v));
+  userBar();
+  document.querySelector('nav.tabs').style.display=USER?'':'none';
+  if(!USER){$('#view').innerHTML=vAuth();return}
+  if(LOADING){$('#view').innerHTML='<div class="card muted">'+t('loading')+'</div>';return}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===V));
+  const og=$('.grid');if(og&&!SCROLLTO)GS=og.scrollLeft;
+  $('#view').innerHTML={today:vToday,month:vMonth,report:vReport,goals:vGoals}[V]();
+  const g=$('.grid');
+  if(g){const td=g.querySelector('th.td');
+    if(SCROLLTO){g.scrollLeft=td?Math.max(0,td.getBoundingClientRect().left-g.getBoundingClientRect().left+g.scrollLeft-g.clientWidth/2):0;SCROLLTO=false}
+    else g.scrollLeft=GS}
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function shiftDay(n){const d=parse(DAY);d.setDate(d.getDate()+n);DAY=fmt(d)}
+function shiftM(o,n){o.m+=n;if(o.m<1){o.m=12;o.y--}if(o.m>12){o.m=1;o.y++}}
+function addHabit(o){const h={id:crypto.randomUUID(),name:o.name,period:o.period,kind:o.kind,goal:o.goal,start:TODAY.slice(0,7)+'-01'};S.habits.push(h);pushHabit(h)}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,H=S.habits.find(x=>x.id===id);
+  switch(a){
+    case 'login':doAuth('login');return;
+    case 'signup':doAuth('signup');return;
+    case 'logout':if(sb)await sb.auth.signOut();return;
+    case 'nav':SCROLLTO=true;V=b.dataset.v;D=null;CONF=null;SHOWTXT=null;break;
+    case 'dprev':shiftDay(-1);break;
+    case 'dnext':shiftDay(1);break;
+    case 'dtoday':DAY=TODAY;break;
+    case 'tgl':setVal(id,DAY,val(id,DAY)>0?0:1);break;
+    case 'inc':setVal(id,DAY,val(id,DAY)+1);break;
+    case 'dec':setVal(id,DAY,val(id,DAY)-1);break;
+    case 'full':setVal(id,DAY,ok(H,DAY)?0:H.goal);break;
+    case 'cell':{const day=b.dataset.day;setVal(id,day,isCount(H)?(ok(H,day)?0:H.goal):(val(id,day)>0?0:1));break}
+    case 'mprev':SCROLLTO=true;shiftM(MC,-1);break;
+    case 'mnext':SCROLLTO=true;shiftM(MC,1);break;
+    case 'rmode':RM=b.dataset.v;SHOWTXT=null;break;
+    case 'rprev':if(RM==='month')shiftM(RC,-1);else RC.y--;SHOWTXT=null;break;
+    case 'rnext':if(RM==='month')shiftM(RC,1);else RC.y++;SHOWTXT=null;break;
+    case 'copy':{const rt=reportText();try{await navigator.clipboard.writeText(rt);toast(t('copied'));SHOWTXT=null}catch(err){SHOWTXT=rt}break}
+    case 'new':D={id:null,name:'',period:'day',kind:'check',goal:1};break;
+    case 'edit':D={...H};break;
+    case 'cancel':D=null;break;
+    case 'del':if(CONF===id){S.habits=S.habits.filter(x=>x.id!==id);delHabit(id);CONF=null}else CONF=id;break;
+    case 'preset':{const p=PRESETS[+b.dataset.i];addHabit({name:p.n[LANG],period:p.period,kind:p.kind,goal:p.goal});toast(t('added'));break}
+    case 'lang':LANG=LANG==='tr'?'en':'tr';try{localStorage.setItem('cetele_lang',LANG)}catch(err){}break;
+    case 'save':{
+      const n=(D.name||'').trim();if(!n){toast(t('nameReq'));return}
+      const g=Math.max(1,Math.min(999,parseInt(D.goal)||1));
+      const o={name:n,period:D.period,kind:D.period==='day'?D.kind:'check',goal:(D.period==='day'&&D.kind==='check')?1:g};
+      if(D.id){const hh=S.habits.find(x=>x.id===D.id);Object.assign(hh,o);pushHabit(hh)}else addHabit(o);
+      D=null;toast(t('saved'));break}
+  }
+  render();
+});
+document.addEventListener('input',e=>{const af=e.target.dataset&&e.target.dataset.auth;if(af){AUTH[af]=e.target.value;return}
+  const f=e.target.dataset&&e.target.dataset.f;if(f&&D){D[f]=e.target.value;if(f==='period'||f==='kind'){if(D.period!=='day')D.kind='check';if(f==='period'&&D.period!=='day'&&D.goal<1)D.goal=1;render();const el=document.getElementById('f-'+f);if(el)el.focus()}}});
+
+const CFG=window.CETELE_CONFIG||{};
+if(CFG.url&&CFG.key&&window.supabase){
+  sb=supabase.createClient(CFG.url,CFG.key);
+  sb.auth.onAuthStateChange((ev,sess)=>{
+    const u=sess?sess.user:null;
+    if(ev==='TOKEN_REFRESHED'&&USER)return;
+    if(u&&(!USER||USER.id!==u.id)){USER=u;loadAll()}
+    else if(!u){USER=null;S={habits:[],logs:{},demo:false};AUTH.pass='';render()}
+  });
+}
+render();
+</script>
+</body>
+</html>
