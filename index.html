@@ -134,7 +134,7 @@ left:n=>n+' kez kaldı',missedOn:'Kaçan günler: ',inMonth:(a,b)=>'Bu ay '+a+' 
 saveFail:'Kaydedilemedi. İnternetini kontrol et.',loadFail:'Veri yüklenemedi, sayfayı yenile',logout:'Çıkış',
 authShort:'E-posta yaz ve en az 6 karakterlik şifre gir.',wait:'Bekle…',
 signedUp:'Kayıt oluşturuldu. E-postana gelen onay bağlantısına dokun, sonra giriş yap.',
-badLogin:'E-posta ya da şifre yanlış.',exists:'Bu e-posta zaten kayıtlı, giriş yap.',failed:'İşlem yapılamadı: ',
+badLogin:'E-posta ya da şifre yanlış.',notConfirmed:'E-posta henüz onaylanmamış. Gelen kutundaki onay bağlantısına dokun ya da yöneticiye haber ver.',exists:'Bu e-posta zaten kayıtlı, giriş yap.',failed:'İşlem yapılamadı: ',
 setupTitle:'Kurulum eksik',setupBody:'config.js dosyasına Supabase adresini ve anahtarını yaz. README.md dosyasında adımlar var.',
 authTitle:'Çeteleni aç',authSub:'Hesabın sadece sana ait. Hedeflerini ve işaretlerini her cihazdan görürsün.',
 email:'E-posta',pass:'Şifre (en az 6 karakter)',login:'Giriş yap',signup:'Kayıt ol',loading:'Yükleniyor…',
@@ -164,7 +164,7 @@ left:n=>n+' to go',missedOn:'Missed: ',inMonth:(a,b)=>'This month '+a+' / '+b,we
 saveFail:'Could not save. Check your connection.',loadFail:'Could not load your data. Refresh the page.',logout:'Sign out',
 authShort:'Enter your email and a password of at least 6 characters.',wait:'Please wait…',
 signedUp:'Account created. Tap the confirmation link in your email, then sign in.',
-badLogin:'Wrong email or password.',exists:'This email is already registered. Sign in instead.',failed:'Something went wrong: ',
+badLogin:'Wrong email or password.',notConfirmed:'Your email is not confirmed yet. Tap the link in your inbox or ask the admin.',exists:'This email is already registered. Sign in instead.',failed:'Something went wrong: ',
 setupTitle:'Setup incomplete',setupBody:'Add your Supabase URL and key to config.js. The steps are in README.md.',
 authTitle:'Open your tracker',authSub:'Your account is private. See your goals and check-ins on any device.',
 email:'Email',pass:'Password (at least 6 characters)',login:'Sign in',signup:'Sign up',loading:'Loading…',
@@ -300,7 +300,7 @@ async function doAuth(kind){
       const{error}=await sb.auth.signInWithPassword({email,password:pass});
       if(error)throw error;AUTH.msg='';
     }
-  }catch(e){AUTH.msg=/Invalid login/i.test(e.message)?t('badLogin'):/already/i.test(e.message)?t('exists'):t('failed')+e.message}
+  }catch(e){AUTH.msg=/not confirmed/i.test(e.message)?t('notConfirmed'):/Invalid login/i.test(e.message)?t('badLogin'):/already/i.test(e.message)?t('exists'):t('failed')+e.message}
   render();
 }
 function vAuth(){
