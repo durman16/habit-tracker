@@ -199,13 +199,28 @@ const PRESETS=[
  {n:{tr:'Yürüyüş',en:'Walk'},period:'week',kind:'check',goal:3}
 ];
 const SUGG=[
- {u:'https://herkul.app/ortak-kuran',k:["kur'an",'kuran','quran'],tr:"Ortak Kur'an",en:'Shared Quran'},
+ {u:'https://herkul.app/hocaefendi-ortak-hatmi',k:['hocaefendi'],tr:'Hocaefendi Ortak Hatmi',en:'Hocaefendi shared khatm'},
+ {u:'https://herkul.app/zikir/halka?id=hocaefendi-hatim',k:['cüz','cuz'],tr:'Hocaefendi için Hatim (cüz halkası)',en:'Khatm for Hocaefendi (juz circle)'},
+ {u:'https://herkul.app/ortak-kuran',k:["kur'an",'kuran','quran','hatim'],tr:'Ortak Hatim',en:'Shared khatm'},
+ {u:'https://herkul.app/ortak-buyuk-cevsen-sayfa',k:['büyük cevşen','buyuk cevsen','hizb'],tr:'Ortak Büyük Cevşen',en:'Shared Büyük Cevşen'},
  {u:'https://herkul.app/ortak-cevsen',k:['cevşen','cevsen','jawshan'],tr:'Ortak Cevşen',en:'Shared Jawshan'},
- {u:'https://herkul.app/ortak-tevhidname',k:['tevhid','tawhid'],tr:'Ortak Tevhidname',en:'Shared Tawhidname'},
- {u:'https://herkul.app/zikir/halka?id=tevbe',k:['tevbe','istiğfar','istigfar','istighfar','tawba','estağfirullah','estagfirullah'],tr:'Estağfirullah halkası',en:'Istighfar circle'},
- {u:'https://herkul.app/zikir/halka?id=salavat',k:['salavat','salawat'],tr:'Salavat halkası',en:'Salawat circle'},
- {u:'https://herkul.app/zikir/halka?id=yalatif',k:['latif'],tr:'Ya Latif halkası',en:'Ya Latif circle'},
+ {u:'https://herkul.app/ortak-tevhidname',k:['tevhidname','tevhidnâme','tevhîdnâme','tawhidname'],tr:'Ortak Tevhidnâme',en:'Shared Tawhidname'},
  {u:'https://herkul.app/ortak-daria',k:['daria','dâria','dária','kulub','kulûb'],tr:"Ortak El-Kulûbu'd Dâria",en:"Shared El-Kulubu'd Daria"},
+ {u:'https://herkul.app/ortak-ashabi-bedir',k:['bedir','badr'],tr:'Ortak Ashâb-ı Bedir',en:'Shared Ashab of Badr'},
+ {u:'https://herkul.app/ortak-suhedai-uhud',k:['uhud'],tr:'Ortak Şühedâ-i Uhud',en:'Shared Martyrs of Uhud'},
+ {u:'https://herkul.app/zikir/halka?id=yalatif',k:['latif','latîf'],tr:'Ya Latîfu Ya Allah halkası',en:'Ya Latif circle'},
+ {u:'https://herkul.app/zikir/halka?id=naYH3H',k:['yunus'],tr:'İstiğfar - Yunus (as) Duası',en:'Prayer of Yunus'},
+ {u:'https://herkul.app/zikir/halka?id=tevbe',k:['tevbe','istiğfar','istigfar','istighfar','tawba','estağfirullah','estagfirullah'],tr:'Estağfirullah halkası',en:'Istighfar circle'},
+ {u:'https://herkul.app/zikir/halka?id=vekil',k:['vekil','hasbunallah','hasbünallah'],tr:"Hasbunallâhu ve Ni'me'l-Vekîl",en:'Hasbunallah circle'},
+ {u:'https://herkul.app/zikir/halka?id=Ry7AWE',k:['hasbiyallah','hasbiyallâh'],tr:'Hasbiyallâh zikri',en:'Hasbiyallah circle'},
+ {u:'https://herkul.app/zikir/halka?id=salavat',k:['salavat','salawat'],tr:'Salavat halkası',en:'Salawat circle'},
+ {u:'https://herkul.app/zikir/halka?id=ismiazam',k:["a'zam",'azam','ism-i'],tr:"İsm-i A'zam Duası",en:"Ism-i A'zam circle"},
+ {u:'https://herkul.app/zikir/halka?id=tevhid',k:['kelime-i tevhid','tevhid','lailahe','la ilahe','lâ ilâhe'],tr:'Kelime-i Tevhid halkası',en:'Tawhid circle'},
+ {u:'https://herkul.app/zikir/halka?id=subhanallahi',k:['sübhanallah','subhanallah','sübhânallâh'],tr:'Sübhânallâhi ve bihamdihî',en:'Subhanallah circle'},
+ {u:'https://herkul.app/zikir/halka?id=lahavle',k:['lahavle','la havle','lâ havle'],tr:'Lâ havle halkası',en:'La hawla circle'},
+ {u:'https://herkul.app/zikir/halka?id=ihlas',k:['ihlas','ihlâs'],tr:'İhlas Suresi halkası',en:'Ikhlas circle'},
+ {u:'https://herkul.app/zikir/halka?id=tefriciye',k:['tefriciye'],tr:'Tefriciye halkası',en:'Tefriciye circle'},
+ {u:'https://herkul.app/zikir/halka?id=fetih',k:['fetih'],tr:'Fetih Suresi halkası',en:'Fath circle'},
  {u:'https://herkul.org/eserler#risale-i-nur',k:['risale'],tr:'Risale-i Nur',en:'Risale-i Nur'}
 ];
 const norm=x=>String(x||'').toLocaleLowerCase('tr').trim();
