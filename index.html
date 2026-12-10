@@ -306,7 +306,14 @@ function monthScore(y,m){
 function weekSum(h,day){const d=parse(day);d.setDate(d.getDate()-((d.getDay()+6)%7));let n=0;for(let i=0;i<7;i++){if(ok(h,fmt(d)))n++;d.setDate(d.getDate()+1)}return n}
 function monthSum(h,day){const y=+day.slice(0,4),m=+day.slice(5,7);let n=0;for(let i=1;i<=dim(y,m);i++)if(ok(h,y+'-'+pad(m)+'-'+pad(i)))n++;return n}
 const pc=r=>Math.round(r*100)+'%';
-const lk=x=>{const u=x.link||autoLink(x.name);return u&&/^https:\/\//.test(u)?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">${t('openLink')}</a>`:''};
+const IS_ANDROID=/Android/i.test(navigator.userAgent||'');
+function appHref(u){
+  if(!IS_ANDROID)return u;
+  const m=/^https:\/\/(www\.)?herkul\.org(\/[^#?]*)?(\?[^#]*)?/.exec(u);
+  if(!m)return u;
+  return 'intent://herkul.org'+(m[2]||'/')+(m[3]||'')+'#Intent;scheme=https;package=org.herkul;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+}
+const lk=x=>{const u=x.link||autoLink(x.name);return u&&/^https:\/\//.test(u)?`<a class="lnk" href="${esc(appHref(u))}" target="_blank" rel="noopener">${t('openLink')}</a>`:''};
 
 /* ---------- views ---------- */
 function vToday(){
