@@ -231,7 +231,7 @@ async function doAuth(kind){
   AUTH.msg=t('wait');render();
   try{
     if(kind==='signup'){
-      const{data,error}=await sb.auth.signUp({email,password:pass});
+      const{data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
       if(error)throw error;
       AUTH.msg=data.session?'':t('signedUp');
     }else{
