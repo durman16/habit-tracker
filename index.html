@@ -432,7 +432,6 @@ function vGoals(){
     h+=`<div class="card form"><h3>${D.id?t('editGoal'):t('newGoal')}</h3>
     <label for="f-name">${t('goalName')}</label><input id="f-name" data-f="name" value="${esc(D.name)}" maxlength="60" placeholder="${t('ph')}">
     <label for="f-link">${t('link')}</label><input id="f-link" data-f="link" type="url" inputmode="url" value="${esc(D.link||'')}" placeholder="${t('linkPh')}">
-    <div class="sl">${t('sugLabel')}</div><div class="chips" id="sugg">${suggHTML()}</div>
     <div class="two"><div><label for="f-period">${t('freq')}</label><select id="f-period" data-f="period"><option value="day"${D.period==='day'?' selected':''}>${t('optDaily')}</option><option value="week"${D.period==='week'?' selected':''}>${t('optWeekly')}</option><option value="month"${D.period==='month'?' selected':''}>${t('optMonthly')}</option></select></div>
     ${dayP?`<div><label for="f-kind">${t('type')}</label><select id="f-kind" data-f="kind"><option value="check"${D.kind==='check'?' selected':''}>${t('optCheck')}</option><option value="count"${D.kind==='count'?' selected':''}>${t('optCount')}</option></select></div>`:''}</div>
     ${(cnt||!dayP)?`<label for="f-goal">${cnt?t('goalDaily'):D.period==='week'?t('goalWeekly'):t('goalMonthly')}</label><input id="f-goal" data-f="goal" type="number" inputmode="numeric" min="1" max="999" value="${D.goal}">`:''}
@@ -515,7 +514,7 @@ document.addEventListener('click',async e=>{
   render();
 });
 document.addEventListener('input',e=>{const af=e.target.dataset&&e.target.dataset.auth;if(af){AUTH[af]=e.target.value;return}
-  const f=e.target.dataset&&e.target.dataset.f;if(f&&D){D[f]=e.target.value;if(f==='name'){const sg=$('#sugg');if(sg)sg.innerHTML=suggHTML();const a=autoLink(D.name);if(!D.link||D.link===D.auto){D.link=a;D.auto=a;const li=$('#f-link');if(li)li.value=a}}if(f==='period'||f==='kind'){if(D.period!=='day')D.kind='check';if(f==='period'&&D.period!=='day'&&D.goal<1)D.goal=1;render();const el=document.getElementById('f-'+f);if(el)el.focus()}}});
+  const f=e.target.dataset&&e.target.dataset.f;if(f&&D){D[f]=e.target.value;if(f==='name'){const a=autoLink(D.name);if(!D.link||D.link===D.auto){D.link=a;D.auto=a;const li=$('#f-link');if(li)li.value=a}}if(f==='period'||f==='kind'){if(D.period!=='day')D.kind='check';if(f==='period'&&D.period!=='day'&&D.goal<1)D.goal=1;render();const el=document.getElementById('f-'+f);if(el)el.focus()}}});
 
 const CFG=window.CETELE_CONFIG||{};
 if(CFG.url&&CFG.key&&window.supabase){
