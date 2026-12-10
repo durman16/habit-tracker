@@ -28,3 +28,6 @@ create policy "users manage own habits" on public.habits
 create policy "users manage own logs" on public.logs
   for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Optional link per goal (added later). Run this if you created the tables before this column existed.
+alter table public.habits add column if not exists link text check (link is null or (char_length(link) <= 500 and link ~ '^https://'));

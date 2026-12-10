@@ -9,6 +9,7 @@ A simple, mobile-friendly habit tracker. Each person signs up with an email and 
 - Monthly grid view to check off any day
 - Month-end and year-end reports with scores, streaks and a yearly chart
 - Copy a report as plain text
+- Optional link per goal (for example shared Quran, Jawshan and dhikr pages on herkul.org)
 - Private accounts: Row Level Security makes every user see only their own data
 - English / Turkish language switch
 
