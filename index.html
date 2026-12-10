@@ -34,6 +34,13 @@ nav.tabs .in{display:flex;width:100%;max-width:640px}
 .tab{flex:1;background:none;border:0;padding:14px 4px 13px;font-size:14px;font-weight:600;color:var(--muted);border-top:3px solid transparent;margin-top:-1px}
 .tab.on{color:var(--accent);border-top-color:var(--accent)}
 a.lnk{display:block;margin-top:2px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,30px);gap:4px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.wrow:first-child,.whead+.wrow{border-top:0}
+.whead{padding:0 0 4px;font-size:11px;font-weight:600;color:var(--muted);text-align:center}
+.whead .td{color:var(--accent)}
+.wrow .c{width:30px;height:30px}
+.wn{min-width:0;padding-right:4px}.wn b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}.wn small{display:block;color:var(--muted);font-size:12px}
+@media (max-width:380px){.wrow{grid-template-columns:minmax(0,1fr) repeat(7,26px);gap:3px}.wrow .c{width:26px;height:26px}}
 #view .sl{font-size:12px;color:var(--muted);margin:8px 0 4px}
 button:focus-visible,a.lnk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -110,6 +117,7 @@ textarea.ta{width:100%;min-height:180px;font:13px/1.5 ui-monospace,monospace;bor
 </div>
 <nav class="tabs"><div class="in">
   <button class="tab" data-a="nav" data-v="today">Bugün</button>
+  <button class="tab" data-a="nav" data-v="week">Hafta</button>
   <button class="tab" data-a="nav" data-v="month">Ay</button>
   <button class="tab" data-a="nav" data-v="report">Rapor</button>
   <button class="tab" data-a="nav" data-v="goals">Hedefler</button>
@@ -118,7 +126,11 @@ textarea.ta{width:100%;min-height:180px;font:13px/1.5 ui-monospace,monospace;bor
 <script>
 
 const I18N={
-tr:{tab_today:'Bugün',tab_month:'Ay',tab_report:'Rapor',tab_goals:'Hedefler',
+tr:{tab_today:'Bugün',tab_week:'Hafta',tab_month:'Ay',
+DS:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],weekScore:'Hafta başarısı',prevWeek:'Önceki hafta',nextWeek:'Sonraki hafta',thisWeekBtn:'Bu haftaya dön',
+missingTitle:'Eksik kalanlar',noMissing:'Bu hafta eksik yok.',doneTitle:'Tamamlananlar',nothingDone:'Henüz tamamlanan yok.',
+wDaily:'Günlük hedefler',wWeekly:'Haftalık hedefler',wMonthly:'Aylık hedefler',daysDone:(a,b)=>a+' / '+b+' gün',timesDone:(a,b)=>a+' / '+b+' kez',
+left:n=>n+' kez kaldı',missedOn:'Kaçan günler: ',inMonth:(a,b)=>'Bu ay '+a+' / '+b,weekTitle:'Haftalık özet',totalOf:(a,b)=>'Toplam '+a+' / '+b,short:n=>n+' eksik',uCount:'adet',copyWeek:'Haftayı kopyala',tab_report:'Rapor',tab_goals:'Hedefler',
 saveFail:'Kaydedilemedi. İnternetini kontrol et.',loadFail:'Veri yüklenemedi, sayfayı yenile',logout:'Çıkış',
 authShort:'E-posta yaz ve en az 6 karakterlik şifre gir.',wait:'Bekle…',
 signedUp:'Kayıt oluşturuldu. E-postana gelen onay bağlantısına dokun, sonra giriş yap.',
@@ -144,7 +156,11 @@ nameReq:'Hedef adı yaz',delAll:'Tümünü sil',delAllSure:'Tüm hedefler ve iş
 MON:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
 MS:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],
 DN:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']},
-en:{tab_today:'Today',tab_month:'Month',tab_report:'Report',tab_goals:'Goals',
+en:{tab_today:'Today',tab_week:'Week',tab_month:'Month',
+DS:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],weekScore:'Week score',prevWeek:'Previous week',nextWeek:'Next week',thisWeekBtn:'Back to this week',
+missingTitle:'Missed',noMissing:'Nothing missed this week.',doneTitle:'Completed',nothingDone:'Nothing completed yet.',
+wDaily:'Daily goals',wWeekly:'Weekly goals',wMonthly:'Monthly goals',daysDone:(a,b)=>a+' / '+b+' days',timesDone:(a,b)=>a+' / '+b+' times',
+left:n=>n+' to go',missedOn:'Missed: ',inMonth:(a,b)=>'This month '+a+' / '+b,weekTitle:'Weekly summary',totalOf:(a,b)=>'Total '+a+' / '+b,short:n=>n+' short',uCount:'total',copyWeek:'Copy week',tab_report:'Report',tab_goals:'Goals',
 saveFail:'Could not save. Check your connection.',loadFail:'Could not load your data. Refresh the page.',logout:'Sign out',
 authShort:'Enter your email and a password of at least 6 characters.',wait:'Please wait…',
 signedUp:'Account created. Tap the confirmation link in your email, then sign in.',
@@ -313,6 +329,7 @@ function stat(h,y,m){
   const a=h.start>a0?h.start:a0,b=TODAY<b0?TODAY:b0;
   if(a>b)return null;
   const days=[];for(let d=parse(a);fmt(d)<=b;d.setDate(d.getDate()+1))days.push(fmt(d));
+  if(isCount(h)){const sum=days.reduce((a,x)=>a+val(h.id,x),0),tg=h.goal*days.length;let best=0,run=0;days.forEach(x=>{if(ok(h,x)){run++;best=Math.max(best,run)}else run=0});return{rate:Math.min(1,sum/tg),done:sum,target:tg,best}}
   const done=days.filter(x=>ok(h,x)).length;
   let target=days.length;
   if(h.period==='week')target=Math.max(1,Math.round(h.goal*days.length/7));
@@ -359,6 +376,63 @@ function vToday(){
   if(!S.habits.length)h+='<div class="card muted">'+t('noGoals')+'</div>';
   return h+'</div>';
 }
+let WK=null;
+const monday=ds=>{const d=parse(ds);d.setDate(d.getDate()-((d.getDay()+6)%7));return fmt(d)};
+function weekDays(){const d=parse(WK);const a=[];for(let i=0;i<7;i++){a.push(fmt(d));d.setDate(d.getDate()+1)}return a}
+function weekData(){
+  if(!WK)WK=monday(TODAY);
+  const days=weekDays(),ended=days[6]<TODAY,rows=[];
+  S.habits.forEach(h=>{
+    const valid=days.filter(x=>x<=TODAY&&x>=h.start);
+    if(!valid.length&&h.period!=='month')return;
+    if(isCount(h)){
+      const sum=valid.reduce((a,x)=>a+val(h.id,x),0),target=h.goal*valid.length,deficit=h.goal*valid.filter(x=>x<TODAY).length-sum;
+      rows.push({h,cnt:true,rate:target?Math.min(1,sum/target):0,done:sum,total:target,deficit,complete:target>0&&sum>=target,miss:deficit>0});
+    }else if(h.period==='day'){
+      const done=valid.filter(x=>ok(h,x)).length,missed=valid.filter(x=>x<TODAY&&!ok(h,x));
+      rows.push({h,rate:valid.length?done/valid.length:0,done,total:valid.length,missed,complete:done===valid.length&&valid.length>0,miss:missed.length>0});
+    }else if(h.period==='week'){
+      const n=days.filter(x=>x<=TODAY&&ok(h,x)).length;
+      rows.push({h,rate:Math.min(1,n/h.goal),done:n,total:h.goal,complete:n>=h.goal,miss:n<h.goal});
+    }else{
+      const n=days.filter(x=>ok(h,x)).length,m=monthSum(h,days[6]<TODAY?days[6]:TODAY);
+      rows.push({h,month:true,done:n,mdone:m,total:h.goal,complete:m>=h.goal,miss:false});
+    }
+  });
+  const scored=rows.filter(r=>!r.month);
+  return{days,ended,rows,score:scored.length?scored.reduce((a,r)=>a+r.rate,0)/scored.length:null};
+}
+function vWeek(){
+  const W=weekData(),days=W.days;
+  const f=x=>+x.slice(8)+' '+MS[+x.slice(5,7)-1];
+  let h=`<div class="navrow"><button class="ib" data-a="wprev" aria-label="${t('prevWeek')}">‹</button><h2>${f(days[0])} – ${f(days[6])}</h2><button class="ib" data-a="wnext" aria-label="${t('nextWeek')}">›</button></div><div class="stack">`;
+  h+=`<div class="card score"><div class="n">${W.score===null?'–':pc(W.score)}</div><div class="l">${t('weekScore')}${WK!==monday(TODAY)?' · <button class="btn sm" data-a="wtoday">'+t('thisWeekBtn')+'</button>':''}</div></div>`;
+  if(!S.habits.length)return h+'<div class="card muted">'+t('noGoals')+'</div></div>';
+  const dot=(r,x)=>{const v=val(r.h.id,x),on=ok(r.h,x);return `<button class="c ${on?'on':v>0?'part':''} ${x>TODAY?'fut':''}" data-a="cell" data-id="${r.h.id}" data-day="${x}" aria-label="${esc(r.h.name)} ${x}">${isCount(r.h)&&v?v:''}</button>`};
+  const head='<div class="wrow whead"><span></span>'+t('DS').map((d,i)=>`<span class="${days[i]===TODAY?'td':''}">${d}</span>`).join('')+'</div>';
+  const grp=(title,list,sub)=>list.length?`<div class="sec">${title}</div><div class="card">${head}${list.map(r=>`<div class="wrow"><span class="wn"><b>${esc(r.h.name)}</b><small>${sub(r)}</small>${lk(r.h)}</span>${days.map(x=>dot(r,x)).join('')}</div>`).join('')}</div>`:'';
+  h+=grp(t('wDaily'),W.rows.filter(r=>r.h.period==='day'),r=>r.cnt?t('totalOf')(r.done,r.total):t('daysDone')(r.done,r.total));
+  h+=grp(t('wWeekly'),W.rows.filter(r=>r.h.period==='week'),r=>t('timesDone')(r.done,r.total));
+  h+=grp(t('wMonthly'),W.rows.filter(r=>r.month),r=>t('inMonth')(r.mdone,r.total));
+  const miss=W.rows.filter(r=>r.miss);
+  h+=`<div class="card"><b>${t('missingTitle')}</b>`;
+  if(!miss.length)h+=`<div class="muted" style="margin-top:6px">${t('noMissing')}</div>`;
+  miss.forEach(r=>{
+    const d=r.cnt?t('totalOf')(r.done,r.total)+' · '+t('short')(r.deficit):r.h.period==='day'?t('missedOn')+r.missed.map(x=>t('DS')[days.indexOf(x)]).join(', '):(W.ended?t('timesDone')(r.done,r.total):t('left')(r.total-r.done));
+    h+=`<div class="rrow"><div class="top"><span>${esc(r.h.name)}</span><span>${pc(r.rate)}</span></div><small>${d}</small></div>`});
+  h+='</div>';
+  const done=W.rows.filter(r=>r.complete);
+  h+=`<div class="card"><b>${t('doneTitle')}</b><div style="margin-top:6px">${done.length?done.map(r=>esc(r.h.name)).join(', '):'<span class="muted">'+t('nothingDone')+'</span>'}</div></div>`;
+  h+=`<button class="btn" data-a="wcopy">${t('copyWeek')}</button>`;
+  if(SHOWTXT)h+=`<textarea class="ta" readonly>${esc(SHOWTXT)}</textarea>`;
+  return h+'</div>';
+}
+function weekText(){
+  const W=weekData(),days=W.days,f=x=>+x.slice(8)+' '+MON[+x.slice(5,7)-1];
+  let o=t('weekTitle')+': '+f(days[0])+' – '+f(days[6])+'\n'+t('weekScore')+': '+(W.score===null?'–':pc(W.score))+'\n\n';
+  W.rows.forEach(r=>{o+='- '+r.h.name+': '+(r.month?t('inMonth')(r.mdone,r.total):r.cnt?t('totalOf')(r.done,r.total):r.h.period==='day'?t('daysDone')(r.done,r.total):t('timesDone')(r.done,r.total))+(r.cnt&&r.miss?' ('+t('short')(r.deficit)+')':'')+(r.miss&&!r.cnt&&r.h.period==='day'?' ('+t('missedOn')+r.missed.map(x=>t('DS')[days.indexOf(x)]).join(', ')+')':'')+'\n'});
+  return o;
+}
 function vMonth(){
   const{y,m}=MC,n=dim(y,m);
   let h=`<div class="navrow"><button class="ib" data-a="mprev" aria-label="${t('prevMonth')}">‹</button><h2>${MON[m-1]} ${y}</h2><button class="ib" data-a="mnext" aria-label="${t('nextMonth')}">›</button></div><div class="stack">`;
@@ -383,7 +457,7 @@ function monthReport(){
   let h=`<div class="card score"><div class="n">${pc(r.score)}</div><div class="l">${MON[m-1]} ${y} ${t('overall')}</div></div><div class="card">`;
   items.forEach(({h:x,s})=>{
     const extra=x.period==='day'?t('longest')(s.best):'';
-    const unit=x.period==='day'?t('uDay'):t('uTimes');
+    const unit=isCount(x)?t('uCount'):x.period==='day'?t('uDay'):t('uTimes');
     h+=`<div class="rrow"><div class="top"><span>${esc(x.name)}</span><span>${pc(s.rate)}</span></div><div class="bar"><i style="width:${s.rate*100}%"></i></div><small>${s.done} / ${s.target} ${unit}${extra}</small></div>`});
   h+='</div>';
   const top=items[0],low=items[items.length-1];
@@ -465,7 +539,7 @@ function render(){
   if(LOADING){$('#view').innerHTML='<div class="card muted">'+t('loading')+'</div>';return}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===V));
   const og=$('.grid');if(og&&!SCROLLTO)GS=og.scrollLeft;
-  $('#view').innerHTML={today:vToday,month:vMonth,report:vReport,goals:vGoals}[V]();
+  $('#view').innerHTML={today:vToday,week:vWeek,month:vMonth,report:vReport,goals:vGoals}[V]();
   const g=$('.grid');
   if(g){const td=g.querySelector('th.td');
     if(SCROLLTO){g.scrollLeft=td?Math.max(0,td.getBoundingClientRect().left-g.getBoundingClientRect().left+g.scrollLeft-g.clientWidth/2):0;SCROLLTO=false}
@@ -492,6 +566,10 @@ document.addEventListener('click',async e=>{
     case 'dec':setVal(id,DAY,val(id,DAY)-1);break;
     case 'full':setVal(id,DAY,ok(H,DAY)?0:H.goal);break;
     case 'cell':{const day=b.dataset.day;setVal(id,day,isCount(H)?(ok(H,day)?0:H.goal):(val(id,day)>0?0:1));break}
+    case 'wprev':{const d=parse(WK);d.setDate(d.getDate()-7);WK=fmt(d);SHOWTXT=null;break}
+    case 'wnext':{const d=parse(WK);d.setDate(d.getDate()+7);WK=fmt(d);SHOWTXT=null;break}
+    case 'wtoday':WK=monday(TODAY);SHOWTXT=null;break;
+    case 'wcopy':{const wt=weekText();try{await navigator.clipboard.writeText(wt);toast(t('copied'));SHOWTXT=null}catch(err){SHOWTXT=wt}break}
     case 'mprev':SCROLLTO=true;shiftM(MC,-1);break;
     case 'mnext':SCROLLTO=true;shiftM(MC,1);break;
     case 'rmode':RM=b.dataset.v;SHOWTXT=null;break;
