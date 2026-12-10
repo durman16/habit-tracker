@@ -186,11 +186,15 @@ const TODAY=fmt(new Date());
 const PRESETS=[
  {n:{tr:'Teheccüd namazı',en:'Night prayer'},period:'day',kind:'check',goal:1},
  {n:{tr:'Oruç',en:'Fasting'},period:'week',kind:'check',goal:2},
- {n:{tr:"Kur'an (sayfa)",en:'Quran (pages)'},period:'day',kind:'count',goal:5},
+ {n:{tr:"Kur'an (sayfa)",en:'Quran (pages)'},period:'day',kind:'count',goal:5,link:'https://herkul.app/ortak-kuran'},
+ {n:{tr:'Hocaefendi Ortak Hatmi',en:'Hocaefendi shared khatm'},period:'day',kind:'count',goal:1,link:'https://herkul.app/hocaefendi-ortak-hatmi'},
  {n:{tr:'Risale (sayfa)',en:'Risale-i Nur (pages)'},period:'day',kind:'count',goal:5},
- {n:{tr:'Cevşen',en:'Jawshan'},period:'day',kind:'check',goal:1},
- {n:{tr:'Tevhidname',en:'Tawhidname'},period:'day',kind:'check',goal:1},
- {n:{tr:"El-Kulûbu'd Dâria",en:"El-Kulubu'd Daria"},period:'week',kind:'check',goal:1},
+ {n:{tr:'Cevşen',en:'Jawshan'},period:'day',kind:'check',goal:1,link:'https://herkul.app/ortak-cevsen'},
+ {n:{tr:'Büyük Cevşen',en:'Büyük Cevşen'},period:'day',kind:'check',goal:1,link:'https://herkul.app/ortak-buyuk-cevsen-sayfa'},
+ {n:{tr:'Tevhidname',en:'Tawhidname'},period:'day',kind:'check',goal:1,link:'https://herkul.app/ortak-tevhidname'},
+ {n:{tr:"El-Kulûbu'd Dâria",en:"El-Kulubu'd Daria"},period:'week',kind:'check',goal:1,link:'https://herkul.app/ortak-daria'},
+ {n:{tr:'Ashâb-ı Bedir',en:'Ashab of Badr'},period:'week',kind:'check',goal:1,link:'https://herkul.app/ortak-ashabi-bedir'},
+ {n:{tr:'Şühedâ-i Uhud',en:'Martyrs of Uhud'},period:'week',kind:'check',goal:1,link:'https://herkul.app/ortak-suhedai-uhud'},
  {n:{tr:'İstiğfar',en:'Istighfar'},period:'day',kind:'count',goal:33},
  {n:{tr:'Salavat',en:'Salawat'},period:'day',kind:'count',goal:33},
  {n:{tr:'Hacet namazı',en:'Prayer of need'},period:'week',kind:'check',goal:2},
@@ -500,7 +504,7 @@ document.addEventListener('click',async e=>{
     case 'delcancel':CONF=null;break;
     case 'delall':if(CONF==='ALL'){S.habits=[];S.logs={};delAllHabits();CONF=null;toast(t('deleted'))}else CONF='ALL';break;
     case 'del':if(CONF===id){S.habits=S.habits.filter(x=>x.id!==id);delHabit(id);CONF=null}else CONF=id;break;
-    case 'preset':{const p=PRESETS[+b.dataset.i];const al=autoLink(p.n[LANG]);D={id:null,name:p.n[LANG],link:al,auto:al,period:p.period,kind:p.kind,goal:p.goal};render();window.scrollTo(0,0);return}
+    case 'preset':{const p=PRESETS[+b.dataset.i];const al=p.link||autoLink(p.n[LANG]);D={id:null,name:p.n[LANG],link:al,auto:al,period:p.period,kind:p.kind,goal:p.goal};render();window.scrollTo(0,0);return}
     case 'sugg':D.link=b.dataset.u;break;
     case 'lang':LANG=LANG==='tr'?'en':'tr';try{localStorage.setItem('cetele_lang',LANG)}catch(err){}break;
     case 'save':{
