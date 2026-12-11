@@ -282,7 +282,9 @@ async function loadAll(){
     const hs=await fetchAll('habits'),ls=await fetchAll('logs');
     hs.sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
     LINKCOL=hs.some(r=>'link' in r);
-    S={habits:hs.map(r=>({id:r.id,name:r.name,period:r.period,kind:r.kind,goal:r.goal,link:r.link||'',start:r.start_date})),logs:{},demo:false};
+    const first={};ls.forEach(r=>{if(!first[r.habit_id]||r.day<first[r.habit_id])first[r.habit_id]=r.day});
+    const effStart=r=>{let st=r.created_at?fmt(new Date(r.created_at)):r.start_date;if(r.start_date>st)st=r.start_date;if(first[r.id]&&first[r.id]<st)st=first[r.id];return st};
+    S={habits:hs.map(r=>({id:r.id,name:r.name,period:r.period,kind:r.kind,goal:r.goal,link:r.link||'',start:effStart(r)})),logs:{},demo:false};
     ls.forEach(r=>{(S.logs[r.day]=S.logs[r.day]||{})[r.habit_id]=r.value});
   }catch(e){toast(t('loadFail'))}
   LOADING=false;render();
@@ -553,7 +555,7 @@ function render(){
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
 function shiftDay(n){const d=parse(DAY);d.setDate(d.getDate()+n);DAY=fmt(d)}
 function shiftM(o,n){o.m+=n;if(o.m<1){o.m=12;o.y--}if(o.m>12){o.m=1;o.y++}}
-function addHabit(o){const h={id:crypto.randomUUID(),name:o.name,period:o.period,kind:o.kind,goal:o.goal,link:o.link||'',start:TODAY.slice(0,7)+'-01'};S.habits.push(h);pushHabit(h)}
+function addHabit(o){const h={id:crypto.randomUUID(),name:o.name,period:o.period,kind:o.kind,goal:o.goal,link:o.link||'',start:TODAY};S.habits.push(h);pushHabit(h)}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
